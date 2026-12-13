@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0f1e">
-  <meta name="pixel-tycoon-build" content="single-file-v1.9">
+  <meta name="pixel-tycoon-build" content="single-file-v2.0">
   <title>像素大亨：空地之城</title>
-  <meta name="description" content="四人像素大富翁：每局随机 40 格，买空地、盖建筑、进赌场，自定义回合上限，改名开桌，比拼现金。">
+  <meta name="description" content="四人像素大富翁：每局随机 24–60 格，买空地、盖建筑、进赌场，自定义回合与格数，改名开桌，比拼现金。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b1020'/%3E%3Cpath d='M3 12h10V6l-2 2-3-4-3 4-2-2z' fill='%23ffd447'/%3E%3Crect x='3' y='12' width='10' height='2' fill='%23ff4d5e'/%3E%3C/svg%3E">
   <style>
 /* ============================================================
@@ -693,8 +693,8 @@ svg { display: block; }
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  grid-template-rows: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 9), minmax(0, 1fr));
   gap: 5px;
   aspect-ratio: 1 / 1;
   max-width: 100%;
@@ -717,8 +717,8 @@ svg { display: block; }
 }
 
 .board-center {
-  grid-row: 2 / span 7;
-  grid-column: 2 / span 7;
+  grid-row: 2 / -2;
+  grid-column: 2 / -2;
   position: relative;
   z-index: 2;
   overflow: hidden;
@@ -1661,25 +1661,22 @@ svg { display: block; }
   .build-head { align-items: flex-start; }
 }
 
-/* ---------- 11x11 board / v1.4 ---------- */
+/* ---------- compact board (10+ per side) / v1.4 ---------- */
 
-.board-11 {
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(11, minmax(0, 1fr));
+.board.board-compact {
   gap: 4px;
 }
-.board-11 .board-center { grid-column: 2 / span 9; grid-row: 2 / span 9; }
-.board-11 .tile { padding: 2px 1px 2px; gap: 0; font-size: 7px; }
-.board-11 .tile-icon { width: 16px; height: 16px; }
-.board-11 .tile.corner .tile-icon { width: 20px; height: 20px; }
-.board-11 .tile-name { font-size: 7px; letter-spacing: -0.05em; }
-.board-11 .tile.corner .tile-name { font-size: 7.5px; }
-.board-11 .tile-price { font-size: 6px; }
-.board-11 .token, .board-11 .token-avatar { width: 24px; height: 24px; }
-.board-11 .token-avatar .pixel-svg { width: 20px; height: 20px; }
-.board-11 .tile-levels { height: 3px; gap: 1px; }
-.board-11 .level-pip { width: 3px; height: 3px; }
-.board-11 .tile-bomb .pixel-svg { width: 13px; height: 13px; }
+.board-compact .tile { padding: 2px 1px 2px; gap: 0; font-size: 7px; }
+.board-compact .tile-icon { width: 16px; height: 16px; }
+.board-compact .tile.corner .tile-icon { width: 20px; height: 20px; }
+.board-compact .tile-name { font-size: 7px; letter-spacing: -0.05em; }
+.board-compact .tile.corner .tile-name { font-size: 7.5px; }
+.board-compact .tile-price { font-size: 6px; }
+.board-compact .token, .board-compact .token-avatar { width: 24px; height: 24px; }
+.board-compact .token-avatar .pixel-svg { width: 20px; height: 20px; }
+.board-compact .tile-levels { height: 3px; gap: 1px; }
+.board-compact .level-pip { width: 3px; height: 3px; }
+.board-compact .tile-bomb .pixel-svg { width: 13px; height: 13px; }
 
 .tile.casino {
   --district-color: var(--violet);
@@ -1759,14 +1756,14 @@ svg { display: block; }
 .casino-effects.compact { grid-template-columns: 1fr; margin-top: 6px; }
 
 @media (max-width: 760px) {
-  .board-11 { gap: 2px; }
-  .board-11 .tile { padding: 1px; }
-  .board-11 .tile-icon { width: 12px; height: 12px; }
-  .board-11 .tile.corner .tile-icon { width: 15px; height: 15px; }
-  .board-11 .tile-name { font-size: 6px; }
-  .board-11 .tile-price { display: none; }
-  .board-11 .token, .board-11 .token-avatar { width: 18px; height: 18px; }
-  .board-11 .token-avatar .pixel-svg { width: 15px; height: 15px; }
+  .board.board-compact { gap: 2px; }
+  .board-compact .tile { padding: 1px; }
+  .board-compact .tile-icon { width: 12px; height: 12px; }
+  .board-compact .tile.corner .tile-icon { width: 15px; height: 15px; }
+  .board-compact .tile-name { font-size: 6px; }
+  .board-compact .tile-price { display: none; }
+  .board-compact .token, .board-compact .token-avatar { width: 18px; height: 18px; }
+  .board-compact .token-avatar .pixel-svg { width: 15px; height: 15px; }
   .casino-targets, .casino-effects { grid-template-columns: 1fr; }
 }
 
@@ -1852,6 +1849,40 @@ svg { display: block; }
   .subway-dest { padding: 9px 10px; }
   .sd-copy b { font-size: 12px; }
 }
+
+/* ---------- dense board (14+ per side) / v2.0 ---------- */
+
+.subway-dest-list {
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-bright) #0b1020;
+}
+
+.board.board-dense { gap: 3px; }
+.board-dense .tile { padding: 1px 0; gap: 0; font-size: 6px; }
+.board-dense .tile-icon { width: 12px; height: 12px; }
+.board-dense .tile.corner .tile-icon { width: 15px; height: 15px; }
+.board-dense .tile-name { font-size: 6px; letter-spacing: -0.06em; }
+.board-dense .tile.corner .tile-name { font-size: 6.5px; }
+.board-dense .tile-price { display: none; }
+.board-dense .tile-sub { font-size: 5px; }
+.board-dense .token, .board-dense .token-avatar { width: 18px; height: 18px; }
+.board-dense .token-avatar .pixel-svg { width: 15px; height: 15px; }
+.board-dense .tile-levels { height: 2px; gap: 1px; }
+.board-dense .level-pip { width: 2px; height: 2px; }
+.board-dense .tile-bomb .pixel-svg { width: 11px; height: 11px; }
+.board-dense .board-center { padding: 8px 6px; gap: 4px; }
+.board-dense .center-title { font-size: clamp(20px, 3vw, 34px); }
+
+@media (max-width: 760px) {
+  .board.board-dense { gap: 2px; }
+  .board-dense .tile-name { font-size: 5px; }
+  .board-dense .tile-icon { width: 9px; height: 9px; }
+  .board-dense .token, .board-dense .token-avatar { width: 13px; height: 13px; }
+  .board-dense .token-avatar .pixel-svg { width: 11px; height: 11px; }
+}
   </style>
 </head>
 <body>
@@ -1908,6 +1939,12 @@ svg { display: block; }
                 <em>回合</em>
               </label>
               <span id="rounds-hint" class="setup-hint">默认 30</span>
+              <label class="rounds-field" for="board-size-input">
+                <span>格子数</span>
+                <input id="board-size-input" type="number" min="24" max="60" step="2" value="40" inputmode="numeric" aria-describedby="board-size-hint">
+                <em>格</em>
+              </label>
+              <span id="board-size-hint" class="setup-hint">24–60 偶数</span>
               <span class="preset-sep" aria-hidden="true"></span>
               <button class="ghost-btn" data-preset="solo" type="button">1 真人 + 3 电脑</button>
               <button class="ghost-btn" data-preset="duo" type="button">2 真人 + 2 电脑</button>
@@ -1918,7 +1955,7 @@ svg { display: block; }
               <button id="start-btn" class="big-btn" type="button">开始游戏 <span class="arrow">▶</span></button>
               <button id="resume-btn" class="ghost-btn hidden" type="button">继续上局</button>
             </div>
-            <p class="microcopy">所有玩家共用一块屏幕。每局地图随机；电脑玩家会自动掷骰、买地、按局势建造房屋 / 工厂 / 监狱、买道具、进赌场和在监狱服刑。</p>
+            <p class="microcopy">所有玩家共用一块屏幕。每局地图随机；电脑玩家会自动掷骰、买地、按局势建造房屋 / 工厂 / 监狱 / 地铁站、买道具、进赌场和在监狱服刑。</p>
           </div>
 
           <aside class="rules-panel panel">
@@ -1933,11 +1970,11 @@ svg { display: block; }
               </div>
               <div class="rule-item">
                 <span class="rule-num">02</span>
-                <div><b>空地 + 建筑：$200 买下</b><p>买下后可建房屋（6 级收租）、工厂（4 级攒钱）、监狱（2 级关人）或地铁站（2 级换乘）。每块地只能选一种，建成后只能升级；每回合只能对自己刚走到的自有地块建造或升级一次，建造和升级共用这一次，不能连续升级；空地本身不收过路费。</p></div>
+                <div><b>空地 + 建筑：$200 买下</b><p>买下后可建房屋（6 级收租）、工厂（4 级攒钱）、监狱（2 级关人）或地铁站（Lv1 去自己任意地块，Lv2 去棋盘任意格）。每块地只能选一种，建成后只能升级；每回合只能对自己刚走到的自有地块建造或升级一次，建造和升级共用这一次，不能连续升级；换乘后仍可建造或升级；空地本身不收过路费。</p></div>
               </div>
               <div class="rule-item">
                 <span class="rule-num">03</span>
-                <div><b>金币格：+$300 / +$1000 / +$2000</b><p>停在金币格立即获得对应金币；另有 2 个 -$700 罚金格，停到就扣钱。每局数量固定，位置随机。</p></div>
+                <div><b>金币格：+$300 / +$1000 / +$2000</b><p>停在金币格立即获得对应金币；另有 -$700 罚金格，停到就扣钱。每局按棋盘大小生成，位置随机。</p></div>
               </div>
               <div class="rule-item">
                 <span class="rule-num">04</span>
@@ -1953,11 +1990,11 @@ svg { display: block; }
               </div>
               <div class="rule-item">
                 <span class="rule-num">07</span>
-                <div><b>回合上限自定义，现金定胜负</b><p>开始前可设 1–999 回合（默认 30）。只看手上能花的现金，房产和建筑投入都不计入。右侧现金榜实时排序；负债淘汰出局，最后一人存活也直接获胜。</p></div>
+                <div><b>棋盘与回合自定义，现金定胜负</b><p>开始前可设 24–60 格的偶数棋盘（默认 40）和 1–999 回合（默认 30）。只看手上能花的现金，房产和建筑投入都不计入。右侧现金榜实时排序；负债淘汰出局，最后一人存活也直接获胜。</p></div>
               </div>
             </div>
             <div class="district-legend" id="district-legend"></div>
-            <div class="start-footer"><span>v1.9 · 单文件版</span><span>无需联网</span></div>
+            <div class="start-footer"><span>v2.0 · 单文件版</span><span>无需联网</span></div>
           </aside>
         </div>
       </section>
@@ -1978,7 +2015,7 @@ svg { display: block; }
               </div>
             </div>
 
-            <div id="board" class="board board-11" aria-label="大富翁棋盘">
+            <div id="board" class="board" aria-label="大富翁棋盘">
               <div class="board-center" id="board-center">
                 <div class="center-skyline" id="center-skyline" aria-hidden="true"></div>
                 <div class="center-brand">
@@ -2188,7 +2225,7 @@ svg { display: block; }
       buildCost: RULES.SUBWAY_BUILD_COST,
       upgradeCost: RULES.SUBWAY_UPGRADE_COST,
       accent: '#c084fc',
-      desc: '拥有者停在上面可以换乘：Lv1 回起点，Lv2 还能去自己的地块。别人踩到会被送去最近的负面格。',
+      desc: '拥有者停在上面可以换乘：Lv1 去自己的任意地块，Lv2 可以去棋盘上任意一格；换乘后仍可建造或升级。别人踩到会被送去最近的负面格。',
       effect: '换乘'
     }
   ];
@@ -2208,7 +2245,7 @@ svg { display: block; }
       short: '铁锤镰刀',
       price: 350,
       icon: 'hammer',
-      desc: '把当前所在格拆回可购买、可建造的无主空地；建筑和土地归属一起清除，无主地块也能拆。'
+      desc: '自选任意一块地，拆回可购买、可建造的无主空地；建筑和土地归属一起清除，无主地块也能拆。'
     },
     {
       id: 'bomb',
@@ -2260,7 +2297,12 @@ svg { display: block; }
   ];
 
   var BOARD_SIZE = 40;
+  var MIN_BOARD_SIZE = 24;
+  var MAX_BOARD_SIZE = 60;
+
   // Type ids gold500/gold1250/gold2500 are legacy names; amounts come from RULES.
+  // BOARD_COUNTS is the default 40-tile distribution, kept as the single source
+  // of truth for the default board. getBoardCounts(size) scales it for custom sizes.
   var BOARD_COUNTS = {
     start: 1,
     land: 22,
@@ -2273,14 +2315,64 @@ svg { display: block; }
     casino: 2
   };
 
-  // Perimeter order, clockwise from the bottom-right start tile.
-  var GRID = [];
-  var c;
-  var r;
-  for (c = 11; c >= 1; c -= 1) GRID.push({ row: 11, col: c });
-  for (r = 10; r >= 1; r -= 1) GRID.push({ row: r, col: 1 });
-  for (c = 2; c <= 11; c += 1) GRID.push({ row: 1, col: c });
-  for (r = 2; r <= 10; r += 1) GRID.push({ row: r, col: 11 });
+  function normalizeBoardSize(value) {
+    var n = Math.floor(Number(value));
+    if (!isFinite(n)) return BOARD_SIZE;
+    n = Math.max(MIN_BOARD_SIZE, Math.min(MAX_BOARD_SIZE, n));
+    if (n % 2 !== 0) n += 1;
+    if (n > MAX_BOARD_SIZE) n = MAX_BOARD_SIZE - 1;
+    return n;
+  }
+
+  function getBoardDimensions(size) {
+    var n = normalizeBoardSize(size);
+    var perimeterHalf = n / 2 + 2;
+    var cols = Math.ceil(perimeterHalf / 2);
+    var rows = perimeterHalf - cols;
+    if (rows < 3) { rows = 3; cols = perimeterHalf - rows; }
+    return { cols: cols, rows: rows, size: n };
+  }
+
+  // The outer ring is always a rectangle: N = 2 * (cols + rows) - 4.
+  // The scale factors reproduce the historical 40-tile board exactly:
+  // 5 gold500, 3 gold1250, 1 gold2500, 2 goldNeg, 2 jail, 2 shop, 2 casino, 22 land.
+  function getBoardCounts(size) {
+    var n = normalizeBoardSize(size);
+    var counts = {
+      start: 1,
+      land: 0,
+      gold500: Math.max(2, Math.round(n * 0.125)),
+      gold1250: Math.max(1, Math.round(n * 0.075)),
+      gold2500: Math.max(1, Math.round(n * 0.025)),
+      goldNeg: Math.max(1, Math.round(n * 0.05)),
+      jail: Math.max(1, Math.round(n * 0.05)),
+      shop: Math.max(1, Math.round(n * 0.05)),
+      casino: Math.max(1, Math.round(n * 0.05))
+    };
+    var specials = counts.gold500 + counts.gold1250 + counts.gold2500 + counts.goldNeg +
+      counts.jail + counts.shop + counts.casino;
+    counts.land = Math.max(6, n - 1 - specials);
+    return counts;
+  }
+
+  var GRID_CACHE = {};
+  function getGrid(size) {
+    var dims = getBoardDimensions(size);
+    var key = String(dims.size);
+    if (GRID_CACHE[key]) return GRID_CACHE[key];
+    var grid = [];
+    var c;
+    var r;
+    for (c = dims.cols; c >= 1; c -= 1) grid.push({ row: dims.rows, col: c });
+    for (r = dims.rows - 1; r >= 1; r -= 1) grid.push({ row: r, col: 1 });
+    for (c = 2; c <= dims.cols; c += 1) grid.push({ row: 1, col: c });
+    for (r = 2; r <= dims.rows - 1; r += 1) grid.push({ row: r, col: dims.cols });
+    GRID_CACHE[key] = grid;
+    return grid;
+  }
+
+  // Default 40-tile perimeter, clockwise from the bottom-right start tile.
+  var GRID = getGrid(BOARD_SIZE);
 
   function buildTile(type, index, pos) {
     var tile = {
@@ -2331,11 +2423,14 @@ svg { display: block; }
     return tile;
   }
 
-  function createBoard(rng) {
+  function createBoard(rng, size) {
     var random = typeof rng === 'function' ? rng : Math.random;
+    var boardSize = normalizeBoardSize(size);
+    var counts = getBoardCounts(boardSize);
+    var grid = getGrid(boardSize);
     var pool = [];
-    Object.keys(BOARD_COUNTS).forEach(function (type) {
-      var count = BOARD_COUNTS[type];
+    Object.keys(counts).forEach(function (type) {
+      var count = counts[type];
       if (type === 'start') return;
       for (var i = 0; i < count; i += 1) pool.push(type);
     });
@@ -2347,7 +2442,7 @@ svg { display: block; }
     }
     var types = ['start'].concat(pool);
     var board = types.map(function (type, index) {
-      return buildTile(type, index, GRID[index]);
+      return buildTile(type, index, grid[index]);
     });
     var landNo = 0;
     board.forEach(function (tile) {
@@ -2389,8 +2484,14 @@ svg { display: block; }
     BUILDING_DEFS: BUILDING_DEFS,
     CASINO_EFFECTS: CASINO_EFFECTS,
     BOARD_SIZE: BOARD_SIZE,
+    MIN_BOARD_SIZE: MIN_BOARD_SIZE,
+    MAX_BOARD_SIZE: MAX_BOARD_SIZE,
     BOARD_COUNTS: BOARD_COUNTS,
     GRID: GRID,
+    normalizeBoardSize: normalizeBoardSize,
+    getBoardDimensions: getBoardDimensions,
+    getBoardCounts: getBoardCounts,
+    getGrid: getGrid,
     createBoard: createBoard,
     createProperties: createProperties
   };
@@ -2436,13 +2537,32 @@ svg { display: block; }
     return hash >>> 0;
   }
 
+  function cryptoRandom() {
+    var source = null;
+    if (typeof crypto !== 'undefined' && crypto) source = crypto;
+    else if (root && root.crypto) source = root.crypto;
+    if (source && typeof source.getRandomValues === 'function') {
+      var buffer = new Uint32Array(1);
+      source.getRandomValues(buffer);
+      return buffer[0] / 4294967296;
+    }
+    return Math.random();
+  }
+
+  // With an explicit seed (tests) we keep the deterministic LCG. Without a
+  // seed every roll uses the platform CSPRNG, so two games never share a stream.
   function random(state) {
+    if (!state || state.rng == null) return cryptoRandom();
     state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0;
     return state.rng / 4294967296;
   }
 
   function randomInt(state, min, max) {
     return min + Math.floor(random(state) * (max - min + 1));
+  }
+
+  function boardSizeOf(state) {
+    return (state && state.board && state.board.length) || BOARD_SIZE;
   }
 
   function normalizeConfig(config) {
@@ -2543,11 +2663,12 @@ svg { display: block; }
   function getNearestJail(state, fromIndex) {
     var jails = (state.jailIndices || []).slice().sort(function (a, b) { return a - b; });
     if (!jails.length) return 0;
+    var size = boardSizeOf(state);
     var best = jails[0];
-    var bestDistance = BOARD_SIZE;
+    var bestDistance = size;
     jails.forEach(function (index) {
-      var forward = (index - fromIndex + BOARD_SIZE) % BOARD_SIZE;
-      var backward = (fromIndex - index + BOARD_SIZE) % BOARD_SIZE;
+      var forward = (index - fromIndex + size) % size;
+      var backward = (fromIndex - index + size) % size;
       var distance = Math.min(forward, backward);
       if (distance < bestDistance || (distance === bestDistance && forward <= backward)) {
         best = index;
@@ -2560,11 +2681,12 @@ svg { display: block; }
   function getNearestNegativeTile(state, fromIndex) {
     var negatives = (state.negativeIndices || []).slice().sort(function (a, b) { return a - b; });
     if (!negatives.length) return fromIndex;
+    var size = boardSizeOf(state);
     var best = negatives[0];
-    var bestDistance = BOARD_SIZE;
+    var bestDistance = size;
     negatives.forEach(function (index) {
-      var forward = (index - fromIndex + BOARD_SIZE) % BOARD_SIZE;
-      var backward = (fromIndex - index + BOARD_SIZE) % BOARD_SIZE;
+      var forward = (index - fromIndex + size) % size;
+      var backward = (fromIndex - index + size) % size;
       var distance = Math.min(forward, backward);
       if (distance < bestDistance || (distance === bestDistance && forward <= backward)) {
         best = index;
@@ -2574,23 +2696,50 @@ svg { display: block; }
     return best;
   }
 
+  function subwayTileNote(state, tile) {
+    if (!tile) return '';
+    if (tile.type === 'start') return '不领工资';
+    if (tile.type === 'jail') return '地图监狱';
+    if (tile.type === 'gold500' || tile.type === 'gold1250' || tile.type === 'gold2500') return '金币 +$' + tile.amount;
+    if (tile.type === 'goldNeg') return '罚金 -$' + Math.abs(tile.amount || 0);
+    if (tile.type === 'shop') return '小卖部';
+    if (tile.type === 'casino') return '赌场';
+    if (tile.type === 'blank') return '空格';
+    return '空地';
+  }
+
   function getSubwayDestinations(state, ref, playerRef) {
     var property = getProperty(state, ref);
     if (!property || property.buildingType !== 'subway' || !(property.level > 0)) return [];
     var player = playerRef ? getPlayer(state, playerRef) : (property.owner ? getPlayer(state, property.owner) : null);
-    var destinations = [{ tileIndex: 0, kind: 'start', name: '起点', short: '起点', note: '不领工资' }];
-    if (property.level >= 2 && player) {
-      getPlayerProperties(state, player.id).slice().sort(function (a, b) { return a.tileIndex - b.tileIndex; }).forEach(function (owned) {
-        if (owned.tileIndex === property.tileIndex) return;
-        var def = getBuildingDef(owned.buildingType);
-        var note = '空地';
-        if (owned.buildingType === 'factory') note = owned.pot > 0 ? '存 $' + owned.pot : '工厂';
-        else if (owned.buildingType === 'prison') note = '监狱 Lv' + owned.level;
-        else if (owned.buildingType === 'house') note = '$' + getHouseRent(owned.level) + ' 租金';
-        else if (owned.buildingType === 'subway') note = '地铁站 Lv' + owned.level;
-        destinations.push({ tileIndex: owned.tileIndex, kind: 'property', name: owned.tileIndex + ' 号格', short: def ? def.name : '空地', note: note, propertyId: owned.id });
+    if (!player) return [];
+    var destinations = [];
+    var seen = {};
+    getPlayerProperties(state, player.id).slice().sort(function (a, b) { return a.tileIndex - b.tileIndex; }).forEach(function (owned) {
+      if (owned.tileIndex === property.tileIndex) return;
+      var def = getBuildingDef(owned.buildingType);
+      var note = '空地';
+      if (owned.buildingType === 'factory') note = owned.pot > 0 ? '存 $' + owned.pot : '工厂';
+      else if (owned.buildingType === 'prison') note = '监狱 Lv' + owned.level;
+      else if (owned.buildingType === 'house') note = '$' + getHouseRent(owned.level) + ' 租金';
+      else if (owned.buildingType === 'subway') note = '地铁站 Lv' + owned.level;
+      seen[owned.tileIndex] = true;
+      destinations.push({ tileIndex: owned.tileIndex, kind: 'property', name: owned.tileIndex + ' 号格', short: def ? def.name : '空地', note: note, propertyId: owned.id });
+    });
+    if (property.level >= 2) {
+      state.board.forEach(function (tile) {
+        if (!tile || tile.index === property.tileIndex || seen[tile.index]) return;
+        destinations.push({
+          tileIndex: tile.index,
+          kind: tile.type === 'start' ? 'start' : 'tile',
+          name: tile.short || tile.name || (tile.index + ' 号格'),
+          short: tile.short || tile.name || '格子',
+          note: subwayTileNote(state, tile),
+          propertyId: null
+        });
       });
     }
+    destinations.sort(function (a, b) { return a.tileIndex - b.tileIndex; });
     return destinations;
   }
 
@@ -2636,7 +2785,7 @@ svg { display: block; }
 
   function getBuildTarget(state, player) {
     if (!state || state.phase !== 'playing') return null;
-    if (state.turnPhase !== 'await-action' || state.pending || state.buildUsed || state.subwayUsed) return null;
+    if (state.turnPhase !== 'await-action' || state.pending || state.buildUsed) return null;
     var p = getPlayer(state, player);
     if (!p || p.bankrupt || p.frozen) return null;
     var active = getActivePlayer(state);
@@ -2831,8 +2980,9 @@ svg { display: block; }
   function collectFactories(state, player, events) {
     var factories = getPlayerProperties(state, player.id).filter(function (property) {
       if (property.buildingType !== 'factory' || !(property.level > 0)) return false;
+      var size = boardSizeOf(state);
       var distance = Math.abs(property.tileIndex - player.pos);
-      var wrapped = Math.min(distance, BOARD_SIZE - distance);
+      var wrapped = Math.min(distance, size - distance);
       return wrapped <= 1;
     });
     var total = 0;
@@ -3067,8 +3217,9 @@ svg { display: block; }
     var from = player.pos;
     var path = [];
     var passedStart = false;
+    var size = boardSizeOf(state);
     for (var i = 0; i < steps; i += 1) {
-      player.pos = (player.pos + 1) % BOARD_SIZE;
+      player.pos = (player.pos + 1) % size;
       path.push(player.pos);
       if (player.pos === 0) passedStart = true;
     }
@@ -3393,13 +3544,13 @@ svg { display: block; }
       return [];
     }
     if (state.turnPhase === 'await-action' && itemCount(player, 'hammer') > 0) {
-      var standing = getProperty(state, { tileIndex: player.pos });
-      if (standing) {
-        actions.push({ type: 'USE_HAMMER' });
-      }
+      state.properties.forEach(function (property) {
+        actions.push({ type: 'USE_HAMMER', tileIndex: property.tileIndex, propertyId: property.id });
+      });
     }
     if (itemCount(player, 'bomb') > 0) {
-      for (var tileIndex = 0; tileIndex < BOARD_SIZE; tileIndex += 1) {
+      var arenaSize = boardSizeOf(state);
+      for (var tileIndex = 0; tileIndex < arenaSize; tileIndex += 1) {
         if (!getBombAt(state, tileIndex)) actions.push({ type: 'USE_BOMB', tileIndex: tileIndex });
       }
     }
@@ -3617,7 +3768,7 @@ svg { display: block; }
       next.pending = null;
       next.subwayUsed = true;
       player.pos = travelTile;
-      addLog(next, player.name + ' 从 ' + fromTile + ' 号格换乘到 ' + travelTile + ' 号格，本回合不能再建造或升级。');
+      addLog(next, player.name + ' 从 ' + fromTile + ' 号格换乘到 ' + travelTile + ' 号格。');
       events.push({
         type: 'subway-travel',
         playerId: player.id,
@@ -3766,8 +3917,10 @@ svg { display: block; }
       assert(!next.pending && !player.frozen, '现在不能使用铁锤和镰刀');
       assert(itemCount(player, 'hammer') > 0, '没有铁锤和镰刀');
       assert(next.turnPhase === 'await-action', '掷骰后才能使用铁锤');
-      var target = getProperty(next, { tileIndex: player.pos });
-      assert(target, '你所在的格没有可拆的地块');
+      var hammerTile = act.tileIndex == null ? player.pos : Math.floor(Number(act.tileIndex));
+      assert(isFinite(hammerTile) && hammerTile >= 0 && hammerTile < boardSizeOf(next), '铁锤目标格无效');
+      var target = getProperty(next, { tileIndex: hammerTile });
+      assert(target, '这一格没有可拆的地块');
       var formerOwner = target.owner ? getPlayer(next, target.owner) : null;
       var formerOwnerId = target.owner || null;
       var previousType = target.buildingType;
@@ -3805,7 +3958,7 @@ svg { display: block; }
     if (act.type === 'USE_BOMB') {
       assert(!next.pending && !player.frozen, '现在不能放置炸弹');
       var bombTile = Math.floor(Number(act.tileIndex));
-      assert(isFinite(bombTile) && bombTile >= 0 && bombTile < BOARD_SIZE, '炸弹位置无效');
+      assert(isFinite(bombTile) && bombTile >= 0 && bombTile < boardSizeOf(next), '炸弹位置无效');
       assert(itemCount(player, 'bomb') > 0, '没有炸弹');
       assert(!getBombAt(next, bombTile), '这一格已经有炸弹了');
       setItem(player, 'bomb', -1);
@@ -3837,11 +3990,13 @@ svg { display: block; }
     options = options || {};
     var seats = normalizeConfig(config);
     var names = normalizeNames(config);
-    var resolvedSeed = seed == null ? (config.seed == null ? 'pixel-tycoon' : config.seed) : seed;
+    var resolvedSeed = seed == null ? (config.seed == null ? null : config.seed) : seed;
+    var boardSize = C.normalizeBoardSize(config.boardSize);
     var state = {
       version: STATE_VERSION,
       seed: resolvedSeed,
-      rng: hashSeed(resolvedSeed),
+      rng: resolvedSeed == null ? null : hashSeed(resolvedSeed),
+      boardSize: boardSize,
       phase: 'playing',
       round: 1,
       maxRounds: normalizeMaxRounds(config.maxRounds),
@@ -3908,7 +4063,7 @@ svg { display: block; }
         }
       };
     });
-    state.board = C.createBoard(function () { return random(state); });
+    state.board = C.createBoard(function () { return random(state); }, boardSize);
     state.jailIndices = state.board.filter(function (tile) { return tile.type === 'jail'; }).map(function (tile) { return tile.index; });
     state.negativeIndices = state.board.filter(function (tile) { return tile.type === 'jail' || tile.type === 'goldNeg'; }).map(function (tile) { return tile.index; });
     state.properties = C.createProperties(state.board);
@@ -3922,6 +4077,7 @@ svg { display: block; }
     STATE_VERSION: STATE_VERSION,
     PLAYER_COUNT: PLAYER_COUNT,
     BOARD_SIZE: BOARD_SIZE,
+    normalizeBoardSize: C.normalizeBoardSize,
     normalizeConfig: normalizeConfig,
     normalizeMaxRounds: normalizeMaxRounds,
     normalizeNames: normalizeNames,
@@ -3978,9 +4134,12 @@ svg { display: block; }
   'use strict';
 
   var RESERVE = 150;
-  var BOARD_SIZE = E.BOARD_SIZE || C.BOARD_SIZE || 40;
   var DICE_WEIGHTS = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
   var COLLECT_RADIUS = 1;
+
+  function boardSize(state) {
+    return (state.board && state.board.length) || C.BOARD_SIZE || 40;
+  }
 
   function legalTypes(actions) {
     return actions.map(function (action) { return action.type + ':' + (action.mode || ''); });
@@ -4011,14 +4170,15 @@ svg { display: block; }
   // by the actual 2d6 distribution; later rolls are treated as uniform.
   function opponentPressure(state, player, tileIndex) {
     var remaining = Math.max(1, state.maxRounds - state.round + 1);
+    var size = boardSize(state);
     var hits = 0;
     var immediate = 0;
     aliveOpponents(state, player).forEach(function (other) {
       var turns = remaining;
       if (other.frozen) turns = Math.max(0, turns - 2);
-      hits += (turns * 0.92) / BOARD_SIZE;
+      hits += (turns * 0.92) / size;
       if (!other.frozen) {
-        var distance = (tileIndex - other.pos + BOARD_SIZE) % BOARD_SIZE;
+        var distance = (tileIndex - other.pos + size) % size;
         immediate += diceChance(distance);
       }
     });
@@ -4026,15 +4186,16 @@ svg { display: block; }
   }
 
   function opponentIncomePerTurn(state, player) {
+    var size = boardSize(state);
     var opponents = aliveOpponents(state, player);
     if (!opponents.length) return 150;
     var rentTargets = state.players.filter(function (other) { return !other.bankrupt; }).length - 1;
     var total = 0;
     opponents.forEach(function (other) {
-      var income = C.RULES.SALARY * 7 / BOARD_SIZE;
+      var income = C.RULES.SALARY * 7 / size;
       E.getPlayerProperties(state, other.id).forEach(function (property) {
         if (property.buildingType === 'house' && property.level > 0) {
-          income += C.RULES.HOUSE_RENT[property.level] * Math.max(1, rentTargets) / BOARD_SIZE;
+          income += C.RULES.HOUSE_RENT[property.level] * Math.max(1, rentTargets) / size;
         } else if (property.buildingType === 'factory' && property.level > 0) {
           income += C.RULES.FACTORY_RATE[property.level] * 0.45;
         }
@@ -4056,8 +4217,8 @@ svg { display: block; }
     return total / opponents.length;
   }
 
-  function factoryCollectionChance(turns) {
-    var p = (COLLECT_RADIUS * 2 + 1) / BOARD_SIZE;
+  function factoryCollectionChance(turns, size) {
+    var p = (COLLECT_RADIUS * 2 + 1) / (size || 40);
     return 1 - Math.pow(1 - p, Math.max(1, turns));
   }
 
@@ -4087,7 +4248,7 @@ svg { display: block; }
       var rate = C.RULES.FACTORY_RATE[targetLevel] || 0;
       var oldRate = C.RULES.FACTORY_RATE[previousLevel] || 0;
       var deltaRate = rate - oldRate;
-      var collect = factoryCollectionChance(remaining - 1);
+      var collect = factoryCollectionChance(remaining - 1, boardSize(state));
       score = deltaRate * Math.max(1, remaining - 1) * collect * 0.9;
       var factories = countBuildings(state, player, 'factory');
       var factoryTarget = remaining >= 15 ? 2 : (remaining >= 8 ? 1 : 0);
@@ -4213,9 +4374,21 @@ svg { display: block; }
     if (!(player.items.hammer > 0)) return null;
     var targets = actions.filter(function (action) { return action.type === 'USE_HAMMER'; });
     if (!targets.length) return null;
-    var property = state.properties.filter(function (p) { return p.tileIndex === player.pos; })[0];
-    if (!property || !property.owner || property.owner === player.id) return null;
-    return { type: 'USE_HAMMER' };
+    var best = null;
+    var bestScore = 0;
+    targets.forEach(function (action) {
+      var property = state.properties.filter(function (item) { return item.tileIndex === action.tileIndex; })[0];
+      if (!property || !property.owner || property.owner === player.id) return;
+      var score = 20 + (property.invested || 0) * 0.12;
+      if (property.buildingType === 'house' && property.level > 0) score += property.level * 18;
+      else if (property.buildingType === 'factory' && property.level > 0) score += property.level * 14;
+      else if (property.buildingType === 'prison' && property.level > 0) score += property.level * 12;
+      else if (property.buildingType === 'subway' && property.level > 0) score += property.level * 10;
+      if (action.tileIndex === player.pos) score -= 15;
+      if (score > bestScore) { bestScore = score; best = action; }
+    });
+    if (!best) return null;
+    return { type: 'USE_HAMMER', tileIndex: best.tileIndex };
   }
 
   function bombDecision(state, player, actions) {
@@ -5390,6 +5563,7 @@ svg { display: block; }
   var seats = [false, true, true, true];
   var playerNames = ['P1', 'P2', 'P3', 'P4'];
   var roundsLimit = R.MAX_ROUNDS;
+  var boardSizeLimit = C.BOARD_SIZE;
   var busy = false;
   var aiTimer = null;
   var currentModal = null;
@@ -5494,6 +5668,7 @@ svg { display: block; }
       heroArt: $('hero-art'),
       seatList: $('seat-list'),
       roundsInput: $('rounds-input'),
+      boardSizeInput: $('board-size-input'),
       districtLegend: $('district-legend'),
       startBtn: $('start-btn'),
       resumeBtn: $('resume-btn'),
@@ -5624,6 +5799,7 @@ svg { display: block; }
       '</article>';
     }).join('');
     if (dom.roundsInput) dom.roundsInput.value = roundsLimit;
+    if (dom.boardSizeInput) dom.boardSizeInput.value = boardSizeLimit;
   }
 
   function updateSoundButton() {
@@ -5652,6 +5828,13 @@ svg { display: block; }
     dom.tokenLayer.innerHTML = '';
     tileEls = [];
     tokenEls = {};
+    var dims = C.getBoardDimensions(state.board.length);
+    var grid = C.getGrid(state.board.length);
+    var maxDim = Math.max(dims.cols, dims.rows);
+    dom.board.classList.toggle('board-compact', maxDim >= 10);
+    dom.board.classList.toggle('board-dense', maxDim >= 14);
+    dom.board.style.setProperty('--cols', String(dims.cols));
+    dom.board.style.setProperty('--rows', String(dims.rows));
 
     state.board.forEach(function (tile) {
       var el = doc.createElement('div');
@@ -5667,7 +5850,7 @@ svg { display: block; }
       el.className = classes.join(' ');
       el.dataset.tileIndex = String(tile.index);
       if (tile.propertyId) el.dataset.propertyId = tile.propertyId;
-      var cell = C.GRID[tile.index] || tile;
+      var cell = grid[tile.index] || tile;
       var row = tile.row || cell.row;
       var col = tile.col || cell.col;
       if (row && col) {
@@ -5908,6 +6091,7 @@ svg { display: block; }
     var p = activePlayer();
     if (!p || p.isAI || p.frozen) return false;
     if (targetMode === 'bomb') return !E.getBombAt(state, index);
+    if (targetMode === 'hammer') return !!E.getProperty(state, { tileIndex: index });
     return false;
   }
 
@@ -6001,7 +6185,7 @@ svg { display: block; }
   function renderCenter() {
     var active = activePlayer();
     if (!active) return;
-    if (dom.centerKicker) dom.centerKicker.textContent = 'LAND CITY / ' + C.BOARD_SIZE + ' SPACES / ' + state.maxRounds + ' ROUNDS';
+    if (dom.centerKicker) dom.centerKicker.textContent = 'LAND CITY / ' + state.board.length + ' SPACES / ' + state.maxRounds + ' ROUNDS';
     var phase = gamePhaseText();
     dom.centerTurn.innerHTML = '<div class="turn-avatar" style="--pcolor:' + active.color + '">' + character(active.characterId, 22) + '</div>' +
       '<b>' + esc(active.name) + '</b><span>' + esc(active.role) + ' · ' + esc(phase) + '</span>';
@@ -6117,7 +6301,7 @@ svg { display: block; }
         : pendingKind === 'casino'
           ? '赌场：选一名仍在局中的玩家（可以选自己），结果随机。'
           : pendingKind === 'subway'
-            ? '地铁站：换乘不领起点工资，换乘后本回合不能再建造或升级。'
+            ? '地铁站：换乘不领起点工资；换乘后仍可建造或升级一次。'
             : inBuildingPrison
               ? '建筑监狱不能保释，只能服刑。'
               : '先处理当前决策，才能继续行动。';
@@ -6149,7 +6333,7 @@ svg { display: block; }
       var buildTarget = E.getBuildTarget(state, p);
       dom.actionNote.textContent = inDebt
         ? '现金为负，结束回合会立即淘汰。'
-        : (state.subwayUsed ? '本回合换乘过，不能再建造或升级。' : (state.buildUsed ? '本回合建造/升级已用完。' : (buildTarget ? '可对刚走到的 ' + buildTarget.tileIndex + ' 号格建造或升级一次。' : '结束回合后轮到下一位玩家。')));
+        : (state.buildUsed ? '本回合建造/升级已用完。' : (buildTarget ? '可对刚走到的 ' + buildTarget.tileIndex + ' 号格建造或升级一次。' : '结束回合后轮到下一位玩家。'));
     } else {
       buttons.push(actionButton('', '结算中…', '请稍候', '', true));
       dom.actionHint.textContent = '结算中';
@@ -6165,7 +6349,6 @@ svg { display: block; }
     var disabled = false;
     if (owned === 0) { note = '先买一块地'; disabled = true; }
     else if (state.buildUsed) { note = '本回合已建造'; disabled = true; }
-    else if (state.subwayUsed) { note = '本回合已换乘'; disabled = true; }
     else if (state.turnPhase !== 'await-action') { note = '掷骰后按落点建造'; disabled = true; }
     else if (!target) { note = '落点不是自己的地块'; disabled = true; }
     else {
@@ -6182,9 +6365,8 @@ svg { display: block; }
       buttons.push(actionButton('USE_DICE', '老千骰子 ×' + p.items.dice, '自选 1–12 步', '', false));
     }
     if (p.items.hammer > 0) {
-      var standing = state.properties.filter(function (item) { return item.tileIndex === p.pos; })[0];
-      var hasTarget = !!standing;
-      buttons.push(actionButton('USE_HAMMER', '铁锤镰刀 ×' + p.items.hammer, hasTarget ? '把脚下拆回可购买的空地' : '脚下没有地块', '', !hasTarget));
+      var hasTarget = state.properties.length > 0;
+      buttons.push(actionButton('USE_HAMMER', '铁锤镰刀 ×' + p.items.hammer, hasTarget ? '自选一格拆回空地' : '棋盘上没有地块', '', !hasTarget));
     }
     if (p.items.bomb > 0) {
       buttons.push(actionButton('USE_BOMB', '炸弹 ×' + p.items.bomb, '放在任意格', '', false));
@@ -6238,6 +6420,10 @@ svg { display: block; }
     if (dom.roundsInput) {
       dom.roundsInput.addEventListener('change', commitRoundsInput);
       dom.roundsInput.addEventListener('blur', commitRoundsInput);
+    }
+    if (dom.boardSizeInput) {
+      dom.boardSizeInput.addEventListener('change', commitBoardSizeInput);
+      dom.boardSizeInput.addEventListener('blur', commitBoardSizeInput);
     }
     Array.prototype.forEach.call(doc.querySelectorAll('[data-preset]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -6347,6 +6533,12 @@ svg { display: block; }
     if (dom.roundsInput) dom.roundsInput.value = next;
   }
 
+  function commitBoardSizeInput() {
+    var next = C.normalizeBoardSize(dom.boardSizeInput ? dom.boardSizeInput.value : boardSizeLimit);
+    boardSizeLimit = next;
+    if (dom.boardSizeInput) dom.boardSizeInput.value = next;
+  }
+
   function onActionButton(e) {
     var btn = e.target.closest('[data-act]');
     if (!btn || btn.disabled) return;
@@ -6362,7 +6554,11 @@ svg { display: block; }
     if (act === 'END_TURN') { targetMode = null; handleAction({ type: 'END_TURN' }); return; }
     if (act === 'USE_DICE') { showDiceModal(); return; }
     if (act === 'BUILD') { showBuildModal(); return; }
-    if (act === 'USE_HAMMER') { targetMode = null; handleAction({ type: 'USE_HAMMER' }); return; }
+    if (act === 'USE_HAMMER') {
+      targetMode = targetMode === 'hammer' ? null : 'hammer';
+      renderAll();
+      return;
+    }
     if (act === 'USE_BOMB') {
       targetMode = targetMode === 'bomb' ? null : 'bomb';
       renderAll();
@@ -6375,7 +6571,7 @@ svg { display: block; }
       if (!canTargetTile(index)) return;
       var mode = targetMode;
       targetMode = null;
-      handleAction({ type: 'USE_BOMB', tileIndex: index });
+      handleAction({ type: mode === 'hammer' ? 'USE_HAMMER' : 'USE_BOMB', tileIndex: index });
       return;
     }
     showTileDetail(index);
@@ -6419,16 +6615,20 @@ svg { display: block; }
     aiTimer = null;
     closeModal(true);
     commitRoundsInput();
+    commitBoardSizeInput();
     state = E.createGame({
       maxRounds: roundsLimit,
+      boardSize: boardSizeLimit,
       players: seats.map(function (isAI, index) {
         return { isAI: isAI, name: playerNames[index] };
       })
-    }, Date.now(), {});
+    }, null, {});
     seats = state.players.map(function (p) { return p.isAI; });
     playerNames = state.players.map(function (p) { return p.name; });
     roundsLimit = state.maxRounds;
+    boardSizeLimit = state.boardSize || state.board.length;
     if (dom.roundsInput) dom.roundsInput.value = roundsLimit;
+    if (dom.boardSizeInput) dom.boardSizeInput.value = boardSizeLimit;
     boardBuilt = false;
     showScreen('game');
     buildBoard();
@@ -7050,7 +7250,7 @@ svg { display: block; }
     var pending = state.pending;
     var dests = pending.destinations || [];
     var cards = dests.map(function (dest) {
-      var tag = dest.kind === 'start' ? 'START' : 'MY LAND';
+      var tag = dest.kind === 'property' ? 'MY LAND' : (dest.kind === 'start' ? 'START' : 'BOARD');
       return '<button type="button" class="subway-dest" data-act="SUBWAY_TRAVEL" data-tile="' + dest.tileIndex + '">' +
         '<span class="sd-tag">' + tag + '</span>' +
         '<span class="sd-copy"><b>' + esc(dest.name) + '</b><span>' + esc(dest.note || '') + ' · ' + dest.tileIndex + ' 号格</span></span>' +
@@ -7065,9 +7265,9 @@ svg { display: block; }
       accent: 'var(--violet)',
       kicker: 'SUBWAY · 地铁站',
       title: '选择换乘目的地',
-      sub: 'Lv' + pending.level + ' · 换乘后本回合不能再建造或升级',
+      sub: 'Lv' + pending.level + ' · 换乘后仍可建造或升级',
       body: '<div class="subway-dest-list">' + cards + '</div>' +
-        '<div class="modal-note" style="padding:10px 0 0">换乘到起点不领 $' + R.SALARY + ' 工资；落点如果有炸弹，会正常触发。</div>',
+        '<div class="modal-note" style="padding:10px 0 0">Lv1 可去自己的任意地块，Lv2 可去棋盘任意格；换乘到起点不领 $' + R.SALARY + ' 工资；落点如果有炸弹，会正常触发。</div>',
       footer: '<div class="modal-actions"><button type="button" class="ghost-btn" data-act="SUBWAY_STAY">留在原地，结束换乘</button></div>',
       note: '只有房东自己停在上面才能换乘；别人踩到会被送去最近的监狱或罚金格。'
     });
@@ -7118,7 +7318,7 @@ svg { display: block; }
               : def.id === 'factory'
                 ? '每回合 +$' + E.getFactoryRate(1)
                 : def.id === 'subway'
-                  ? '房东可回起点'
+                  ? '房东可去自有任意格'
                   : '关押 ' + R.BUILDING_PRISON_TURNS[1] + ' 回合';
             return '<button type="button" class="build-card" data-act="BUILD_PROP" data-property="' + p.id + '" data-building="' + def.id + '"' + (afford ? '' : ' disabled') + ' style="--bcolor:' + def.accent + '">' +
               '<span class="bc-icon">' + icon(def.icon, def.accent) + '</span>' +
@@ -7135,7 +7335,7 @@ svg { display: block; }
             : current.id === 'factory'
               ? '积攒 ' + money(info.rate) + ' → ' + money(E.getFactoryRate(info.level + 1))
               : current.id === 'subway'
-                ? '只能回起点 → 起点或自己的地块'
+                ? '自己的地块 → 棋盘任意格'
                 : '关押 ' + info.turns + ' → ' + (R.BUILDING_PRISON_TURNS[info.level + 1] || info.turns + 1) + ' 回合';
           options = '<div class="build-options">' +
             '<div class="build-current"><b>' + esc(current.name) + ' Lv' + info.level + '</b><span>' + esc(nextEffect) + '</span></div>' +
@@ -7158,8 +7358,8 @@ svg { display: block; }
       accent: 'var(--cyan)',
       kicker: 'BUILD · 建造',
       title: '建造 / 升级',
-      sub: '每回合只能对刚走到的自有地块建造或升级一次',
-      body: body + '<div class="modal-note" style="padding:10px 0 0">你的现金：' + money(me.cash) + (free ? ' · 赌场免费机会生效，本次建造/升级免费' : '') + ' · 每回合 1 次，建造/升级不消耗掷骰机会。房屋收租，工厂攒钱，监狱关人，地铁站换乘。</div>',
+      sub: '每回合只能对刚走到的自有地块建造或升级一次（换乘后也可以）',
+      body: body + '<div class="modal-note" style="padding:10px 0 0">你的现金：' + money(me.cash) + (free ? ' · 赌场免费机会生效，本次建造/升级免费' : '') + ' · 每回合 1 次，换乘不影响建造；建造/升级不消耗掷骰机会。房屋收租，工厂攒钱，监狱关人，地铁站换乘。</div>',
       footer: '<div class="modal-actions"><button type="button" class="ghost-btn" data-close="1">关闭</button></div>'
     });
   }
@@ -7171,7 +7371,7 @@ svg { display: block; }
     var lv = level || info.level || 1;
     if (def.id === 'house') return '租金 ' + money(E.getHouseRent(lv));
     if (def.id === 'factory') return '每回合 +' + money(E.getFactoryRate(lv));
-    if (def.id === 'subway') return lv >= 2 ? '房东可去起点或自有地' : '房东可回起点';
+    if (def.id === 'subway') return lv >= 2 ? '房东可去任意格' : '房东可去自有任意格';
     return '关押 ' + (R.BUILDING_PRISON_TURNS[lv] || lv + 1) + ' 回合';
   }
 
@@ -7298,7 +7498,7 @@ svg { display: block; }
       } else if (bdef.id === 'subway') {
         var subwayMine = activePlayer() && activePlayer().id === owner.id;
         statusText = '房东：' + esc(owner.name) + '。地铁站 Lv' + info.level + '，' +
-          (subwayMine ? '你停在这里可以换乘到起点' + (info.level >= 2 ? '或自己的其他地块' : '') + '；' : '') +
+          (subwayMine ? '你停在这里可以换乘到自己的任意地块' + (info.level >= 2 ? '，Lv2 还能去棋盘任意格' : '') + '，换乘后仍可建造或升级；' : '') +
           '其他玩家停在这里会被自动送往最近的负面格（监狱或罚金格）。';
       } else {
         statusText = '房东：' + esc(owner.name) + '。监狱 Lv' + info.level + '，非房东停在这里会被关押 ' + info.turns + ' 回合，不扣钱，不能保释。';
@@ -7307,9 +7507,7 @@ svg { display: block; }
       var active = activePlayer();
       if (owner && active && owner.id === active.id && state.phase === 'playing') {
         var targetHere = E.getBuildTarget(state, active);
-        if (state.subwayUsed) {
-          buildBlock = '<div class="help-block"><h3>建造限制</h3><p>你本回合换乘过，不能再建造或升级，要等下个回合。</p></div>';
-        } else if (state.buildUsed) {
+        if (state.buildUsed) {
           buildBlock = '<div class="help-block"><h3>建造限制</h3><p>你本回合已经建造或升级过一次，要等下个回合。</p></div>';
         } else if (targetHere && targetHere.id === p.id) {
           buildBlock = '<div class="help-block"><h3>建造限制</h3><p>你正好停在这里，本回合可以建造或升级一次。</p></div>';
@@ -7413,15 +7611,17 @@ svg { display: block; }
 
   function showHelpModal() {
     var rounds = state ? state.maxRounds : roundsLimit;
+    var size = state ? state.board.length : boardSizeLimit;
+    var counts = C.getBoardCounts(size);
     var body = '<div class="help-sections">' +
       '<div class="help-block"><h3>目标</h3><p>' + rounds + ' 回合后，手上现金最多的人获胜。房产和建筑不再计入结算，只看当前能花的钱。负债淘汰会出局；最后一名幸存者直接获胜。右侧现金榜实时按现金排序。</p></div>' +
-      '<div class="help-block"><h3>随机棋盘</h3><p>每局 40 格，起点固定，其余随机排列：' + C.BOARD_COUNTS.land + ' 块空地、' + C.BOARD_COUNTS.gold500 + ' 个 +$' + R.GOLD_SMALL + ' 金币格、' + C.BOARD_COUNTS.gold1250 + ' 个 +$' + R.GOLD_MEDIUM + ' 金币格、' + C.BOARD_COUNTS.gold2500 + ' 个 +$' + R.GOLD_LARGE + ' 金币格、' + C.BOARD_COUNTS.goldNeg + ' 个 -$' + R.GOLD_NEG + ' 罚金格、' + C.BOARD_COUNTS.jail + ' 座监狱、' + C.BOARD_COUNTS.shop + ' 间小卖部、' + C.BOARD_COUNTS.casino + ' 座赌场。</p></div>' +
+      '<div class="help-block"><h3>随机棋盘</h3><p>开局可选 ' + C.MIN_BOARD_SIZE + '–' + C.MAX_BOARD_SIZE + ' 个格子（偶数，默认 ' + C.BOARD_SIZE + '）。本局 ' + size + ' 格，起点固定，其余随机排列：' + counts.land + ' 块空地、' + counts.gold500 + ' 个 +$' + R.GOLD_SMALL + ' 金币格、' + counts.gold1250 + ' 个 +$' + R.GOLD_MEDIUM + ' 金币格、' + counts.gold2500 + ' 个 +$' + R.GOLD_LARGE + ' 金币格、' + counts.goldNeg + ' 个 -$' + R.GOLD_NEG + ' 罚金格、' + counts.jail + ' 座监狱、' + counts.shop + ' 间小卖部、' + counts.casino + ' 座赌场。</p></div>' +
       '<div class="help-block"><h3>掷骰</h3><p>每回合只能掷一次骰子（两个 D6），没有双数奖励。掷骰后停在哪里，就在哪里结算。</p></div>' +
       '<div class="help-block"><h3>空地</h3><p>停在无主空地可以花 $' + R.LAND_PRICE + ' 买下。空地本身不收过路费，买下后可以建造房屋、工厂、监狱或地铁站。</p></div>' +
       '<div class="help-block"><h3>建筑</h3><p>每块地只能选一种建筑，建成后只能升级。掷骰后停在自己的地块，才能对该格建造或升级一次；建造和升级共用这一次，不能同回合连续升级，也不消耗掷骰机会。房屋 $' + R.HOUSE_BUILD_COST + ' 起，最高 6 级，过路费 $' + R.HOUSE_RENT[1] + '/' + R.HOUSE_RENT[2] + '/' + R.HOUSE_RENT[3] + '/' + R.HOUSE_RENT[4] + '/' + R.HOUSE_RENT[5] + '/' + R.HOUSE_RENT[6] + '。工厂 $' + R.FACTORY_BUILD_COST + ' 起，最高 4 级，每回合积攒 $' + R.FACTORY_RATE[1] + '/' + R.FACTORY_RATE[2] + '/' + R.FACTORY_RATE[3] + '/' + R.FACTORY_RATE[4] + '；拥有者走到工厂本格或相邻格，就能一次取走所有符合条件的工厂存款。监狱 $' + R.PRISON_BUILD_COST + ' 起，最高 2 级，非拥有者踩中按等级关 2 / 3 回合，不扣钱，不能保释。</p></div>' +
-      '<div class="help-block"><h3>地铁站</h3><p>地铁站 $' + R.SUBWAY_BUILD_COST + ' 起，最高 2 级。房东自己停在上面可以换乘：Lv1 回起点，Lv2 还能去自己的其他地块；换乘不领起点工资，换乘后本回合不能再建造或升级。其他玩家停在你的地铁站上，会被自动送往最近的负面格（监狱或罚金格），落点照常结算。</p></div>' +
+      '<div class="help-block"><h3>地铁站</h3><p>地铁站 $' + R.SUBWAY_BUILD_COST + ' 起，最高 2 级。房东自己停在上面可以换乘：Lv1 去自己名下的任意地块，Lv2 可以去棋盘任意格；换乘不领起点工资，但换乘后仍然可以建造或升级一次。其他玩家停在你的地铁站上，会被自动送往最近的负面格（监狱或罚金格），落点照常结算。</p></div>' +
       '<div class="help-block"><h3>起点与金币</h3><p>经过起点领取 $' + R.SALARY + '；停在金币格获得 $' + R.GOLD_SMALL + '、$' + R.GOLD_MEDIUM + ' 或 $' + R.GOLD_LARGE + '；停在罚金格损失 $' + R.GOLD_NEG + '。</p></div>' +
-      '<div class="help-block"><h3>小卖部</h3><p>停在小卖部可以买一件道具，也可以直接离开。金圆券 $' + C.ITEM_DEFS[0].price + '（自动抵消一次租金或入狱）；铁锤镰刀 $' + C.ITEM_DEFS[1].price + '（把脚下拆回可购买的无主空地，建筑和归属一起清除）；炸弹 $' + C.ITEM_DEFS[2].price + '（放在任意格，踩中进最近监狱）；老千骰子 $' + C.ITEM_DEFS[3].price + '（本回合唯一一次掷骰改为自选 1–12 步）。</p></div>' +
+      '<div class="help-block"><h3>小卖部</h3><p>停在小卖部可以买一件道具，也可以直接离开。金圆券 $' + C.ITEM_DEFS[0].price + '（自动抵消一次租金或入狱）；铁锤镰刀 $' + C.ITEM_DEFS[1].price + '（自选任意一格，把它拆回可购买的无主空地，建筑和归属一起清除，不用站在上面）；炸弹 $' + C.ITEM_DEFS[2].price + '（放在任意格，踩中进最近监狱）；老千骰子 $' + C.ITEM_DEFS[3].price + '（本回合唯一一次掷骰改为自选 1–12 步）。</p></div>' +
       '<div class="help-block"><h3>赌场</h3><p>停在赌场，选一名仍在局中的玩家（可以选自己），随机触发四种结果之一：失去 $' + R.CASINO_LOSS + '；停止行动一回合；下一次购买或建造/升级免费；随机获得 1 个道具。</p></div>' +
       '<div class="help-block"><h3>负债与淘汰</h3><p>现金不足时系统会自动按 6 折卖地抵债（含建筑投入）；若自己的回合结束时仍为负，立即淘汰。</p></div>' +
       '<div class="help-block"><h3>监狱</h3><p>地图监狱：踩到监狱或被炸弹炸到都会被关进最近的监狱，关 ' + R.MAP_JAIL_TURNS + ' 回合；落地那回合算第 1 回合，必须服满刑期，不能保释。建筑监狱：踩中对手的监狱建筑，按等级关 2 / 3 回合，不扣钱，同样不能保释。被囚禁时不能收过路费，也不能使用道具。</p></div>' +
